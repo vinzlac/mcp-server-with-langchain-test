@@ -1,14 +1,29 @@
 # MCP Server with LangChain and GPT-4
 
-Ce projet est une adaptation du repo [mcp-server-brave-test](https://github.com/vinzlac/mcp-server-brave-test) qui utilise **LangChain** et **GPT-4** au lieu du protocole MCP.
+Ce projet est une adaptation du repo [mcp-server-brave-test](https://github.com/vinzlac/mcp-server-brave-test) qui utilise **LangChain** comme intermédiaire entre le client et le serveur MCP, avec **GPT-4** pour l'orchestration.
 
-## 🏗️ Architecture
+## 🏗️ Architecture Hybride
 
-Cette application utilise LangChain pour orchestrer des outils personnalisés avec GPT-4 :
+Cette application utilise LangChain comme couche d'orchestration au-dessus du protocole MCP :
 
-1. **`brave_search` tool** - Outil LangChain qui intègre l'API Brave Search
-2. **`weather` tool** - Outil LangChain qui intègre l'API OpenWeatherMap
-3. **Agent LangChain** - Agent GPT-4 qui sélectionne intelligemment les outils à utiliser
+```
+GPT-4 (via LangChain)
+    ↓
+LangChain Agent (orchestration)
+    ↓
+Outils LangChain (wrappers MCP)
+    ↓
+Client MCP (appelle le serveur MCP)
+    ↓
+Serveur MCP (expose les outils)
+    ↓
+APIs externes (Brave Search, OpenWeatherMap)
+```
+
+1. **`mcpServer.ts`** - Serveur MCP qui expose les outils `search` et `weather` via le protocole MCP
+2. **`mcpClient.ts`** - Client MCP qui se connecte au serveur et appelle les outils
+3. **Outils LangChain** (`mcpSearchTool`, `mcpWeatherTool`) - Wrappers LangChain qui appellent le client MCP
+4. **Client LangChain** - Utilise GPT-4 pour orchestrer les outils via LangChain
 
 ## 📋 Prérequis
 
@@ -70,10 +85,14 @@ mcp-server-with-langchain-test/
 ├── src/
 │   ├── index.ts          # Point d'entrée principal
 │   ├── client.ts         # Client LangChain avec GPT-4
+│   ├── mcpServer.ts      # Serveur MCP (expose les outils)
+│   ├── mcpClient.ts      # Client MCP (appelle le serveur)
 │   ├── config.ts         # Gestion de la configuration
 │   └── tools/
-│       ├── searchTool.ts # Outil de recherche Brave
-│       └── weatherTool.ts # Outil météo
+│       ├── mcpSearchTool.ts    # Outil LangChain wrapper pour search MCP
+│       ├── mcpWeatherTool.ts   # Outil LangChain wrapper pour weather MCP
+│       ├── searchTool.ts       # Outil direct (ancienne version)
+│       └── weatherTool.ts      # Outil direct (ancienne version)
 ├── dist/                 # Fichiers compilés
 ├── .env                  # Variables d'environnement (à créer)
 ├── env.example           # Exemple de configuration
@@ -100,15 +119,21 @@ L'agent peut combiner plusieurs outils pour répondre à des questions complexes
 - "Compare React et Vue.js en 2024" (utilisera la recherche)
 - "Météo à Paris et recherche des événements météo cette semaine" (utilisera météo + recherche)
 
-## 🔧 Différences avec la version MCP
+## 🔧 Architecture Hybride : LangChain + MCP
 
-Cette version remplace le protocole MCP par LangChain :
+Cette version utilise LangChain comme intermédiaire au-dessus du protocole MCP :
 
-- ✅ Utilise LangChain pour l'orchestration des outils
-- ✅ Utilise GPT-4 via l'API OpenAI (au lieu de Claude)
-- ✅ Les outils sont des `DynamicStructuredTool` LangChain
-- ✅ L'agent utilise `createOpenAIFunctionsAgent` pour la sélection d'outils
-- ❌ Ne supporte plus le protocole MCP
+- ✅ **Serveur MCP** : Expose les outils via le protocole MCP standard
+- ✅ **Client MCP** : Se connecte au serveur MCP et appelle les outils
+- ✅ **Outils LangChain** : Wrappers qui appellent le client MCP
+- ✅ **LangChain** : Orchestre les outils avec GPT-4
+- ✅ **GPT-4** : Utilisé pour la sélection intelligente des outils (au lieu de Claude)
+- ✅ **Compatibilité MCP** : Le serveur MCP peut être utilisé par d'autres clients MCP
+
+Cette architecture permet de :
+- Garder le serveur MCP existant et réutilisable
+- Bénéficier de l'orchestration intelligente de LangChain
+- Utiliser GPT-4 au lieu de Claude
 
 ## 📝 Exemples d'utilisation
 

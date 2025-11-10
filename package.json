@@ -8,7 +8,10 @@
     "build": "tsc",
     "dev": "tsx watch src/index.ts",
     "start": "node dist/index.js",
-    "client": "tsx src/index.ts"
+    "client": "tsx src/index.ts",
+    "mcp-server": "tsx src/mcpServer.ts",
+    "mcp-client": "tsx src/mcpClientStandalone.ts dist/mcpServer.js",
+    "mcp-client-dev": "tsx src/mcpClientStandalone.ts src/mcpServer.ts"
   },
   "keywords": [
     "langchain",
@@ -23,6 +26,7 @@
     "@langchain/core": "^0.3.0",
     "@langchain/openai": "^0.3.0",
     "langchain": "^0.3.0",
+    "@modelcontextprotocol/sdk": "^1.10.0",
     "dotenv": "^16.4.5",
     "axios": "^1.7.7",
     "zod": "^3.23.8"

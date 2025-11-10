@@ -1,12 +1,12 @@
 import { ChatOpenAI } from '@langchain/openai';
 import { HumanMessage, SystemMessage, ToolMessage } from '@langchain/core/messages';
-import { searchTool, weatherTool } from './tools/index.js';
+import { mcpSearchTool, mcpWeatherTool } from './tools/mcpIndex.js';
 import { config } from './config.js';
 
 export class LangChainClient {
   private model: ChatOpenAI;
-  private tools = [searchTool, weatherTool];
-  private toolMap: Map<string, typeof searchTool | typeof weatherTool>;
+  private tools = [mcpSearchTool, mcpWeatherTool];
+  private toolMap: Map<string, typeof mcpSearchTool | typeof mcpWeatherTool>;
 
   constructor() {
     this.model = new ChatOpenAI({
