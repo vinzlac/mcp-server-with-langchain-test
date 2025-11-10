@@ -20,6 +20,42 @@ Serveur MCP (expose les outils)
 APIs externes (Brave Search, OpenWeatherMap)
 ```
 
+### Diagramme de séquence
+
+```mermaid
+sequenceDiagram
+    participant User as 👤 Utilisateur
+    participant LangChain as 🤖 LangChain Agent<br/>(GPT-4)
+    participant MCPTool as 🔧 Outil MCP<br/>(mcpSearchTool/mcpWeatherTool)
+    participant MCPClient as 📡 Client MCP<br/>(mcpClient.ts)
+    participant MCPServer as 🖥️ Serveur MCP<br/>(mcpServer.ts)
+    participant API as 🌐 API Externe<br/>(Brave/OpenWeather)
+
+    User->>LangChain: Question naturelle<br/>("Météo à Paris?")
+    
+    Note over LangChain: Analyse la question<br/>et sélectionne l'outil
+    
+    LangChain->>MCPTool: Appel outil avec arguments<br/>(tool: "weather", args: {city: "Paris"})
+    
+    MCPTool->>MCPClient: callTool("weather", {city: "Paris"})
+    
+    MCPClient->>MCPServer: MCP Protocol Call<br/>(tool: "weather", args)
+    
+    MCPServer->>API: Requête HTTP<br/>(GET /weather?q=Paris)
+    
+    API-->>MCPServer: Réponse JSON<br/>(données météo)
+    
+    MCPServer-->>MCPClient: MCP Response<br/>(content: formatted weather)
+    
+    MCPClient-->>MCPTool: Résultat texte formaté
+    
+    MCPTool-->>LangChain: ToolMessage<br/>(résultat de l'outil)
+    
+    Note over LangChain: Interprète le résultat<br/>et génère une réponse
+    
+    LangChain-->>User: Réponse naturelle<br/>("Il fait 15°C à Paris...")
+```
+
 1. **`mcpServer.ts`** - Serveur MCP qui expose les outils `search` et `weather` via le protocole MCP
 2. **`mcpClient.ts`** - Client MCP qui se connecte au serveur et appelle les outils
 3. **Outils LangChain** (`mcpSearchTool`, `mcpWeatherTool`) - Wrappers LangChain qui appellent le client MCP
